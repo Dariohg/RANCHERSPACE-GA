@@ -1,8 +1,3 @@
-"""
-Aplicación web Flask para RANCHERSPACE-GA
-Interfaz web para configurar y ejecutar optimizaciones de ranchos.
-"""
-
 import sys
 import os
 import json
@@ -29,7 +24,6 @@ progreso_actual = {}
 ejecutando_optimizacion = False
 
 class ProgressoOptimizacion:
-    """Maneja el progreso de la optimización en tiempo real."""
 
     def __init__(self):
         self.datos = {
@@ -44,7 +38,6 @@ class ProgressoOptimizacion:
         self.resultado_final = None
 
     def callback_progreso(self, progreso):
-        """Callback que recibe el progreso del algoritmo genético."""
         self.datos.update({
             'estado': 'ejecutando',
             'generacion_actual': progreso['generacion'],
@@ -55,7 +48,6 @@ class ProgressoOptimizacion:
         })
 
     def iniciar(self, total_generaciones):
-        """Inicia el seguimiento del progreso."""
         self.datos.update({
             'estado': 'ejecutando',
             'generacion_actual': 0,
@@ -67,7 +59,6 @@ class ProgressoOptimizacion:
         })
 
     def completar(self, resultado):
-        """Marca la optimización como completada."""
         self.resultado_final = resultado
         self.datos.update({
             'estado': 'completado' if resultado['exito'] else 'error',
@@ -104,12 +95,10 @@ def index():
 
 @app.route('/resultados')
 def resultados():
-    """Página de resultados y visualización."""
     return render_template('resultados.html')
 
 @app.route('/api/iniciar_optimizacion', methods=['POST'])
 def iniciar_optimizacion():
-    """API para iniciar la optimización."""
     global ejecutando_optimizacion
 
     if ejecutando_optimizacion:
@@ -246,7 +235,6 @@ def obtener_materiales_especie(especie):
 
 @app.route('/api/materiales')
 def obtener_materiales():
-    """API para obtener información de materiales disponibles."""
     try:
         materiales = obtener_todos_los_materiales()
 
@@ -267,10 +255,7 @@ def obtener_materiales():
         return jsonify({})
 
 def calcular_perimetro_estimado_inicial(area):
-    """
-    Calcula el perímetro estimado inicial con factor de realismo.
-    Usa forma cuadrada + 10% por imperfecciones prácticas.
-    """
+
     lado_cuadrado = math.sqrt(area)
     perimetro_cuadrado = 4 * lado_cuadrado
     factor_realismo = 1.10  # 10% adicional por imperfecciones
@@ -278,7 +263,6 @@ def calcular_perimetro_estimado_inicial(area):
 
 @app.route('/api/calcular_costos_estimados', methods=['POST'])
 def calcular_costos_estimados():
-    """API para calcular costos estimados basados en materiales seleccionados."""
     try:
         datos = request.json
         animales = datos.get('animales', {})
@@ -328,10 +312,7 @@ def calcular_costos_estimados():
         return jsonify({'error': str(e)}), 500
 
 def calcular_perimetro_optimizado_ag(area, factor_agrandamiento):
-    """
-    Calcula el perímetro después de optimización del AG.
-    El AG usa áreas más grandes pero optimiza la forma.
-    """
+
     area_optimizada = area * factor_agrandamiento
     lado_optimizado = math.sqrt(area_optimizada)
     return 4 * lado_optimizado

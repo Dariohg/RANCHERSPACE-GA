@@ -1,5 +1,3 @@
-// JavaScript para la página de resultados de RANCHERSPACE-GA
-
 let datosResultado = null;
 let graficoEvolucion = null;
 
@@ -8,10 +6,8 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 function initializeResultados() {
-    // Configurar event listeners
     setupEventListeners();
 
-    // Cargar resultados
     cargarResultados();
 }
 
@@ -43,31 +39,22 @@ function cargarResultados() {
 }
 
 function mostrarResultados(resultado) {
-    // Mostrar resumen ejecutivo
     mostrarResumenEjecutivo(resultado);
 
-    // Mostrar detalles de corrales
     mostrarDetallesCorreales(resultado);
 
-    // Mostrar infraestructura
     mostrarInfraestructura(resultado);
 
-    // Mostrar análisis técnico
     mostrarAnalisisTecnico(resultado);
 
-    // Mostrar lista de materiales (USANDO BACKEND)
     mostrarListaMateriales(resultado);
 
-    // Mostrar recomendaciones
     mostrarRecomendaciones(resultado);
 
-    // Dibujar plano
     dibujarPlano2D(resultado);
 
-    // Crear gráfico de evolución
     crearGraficoEvolucion(resultado);
 
-    // Mostrar contenido
     document.getElementById('contenidoResultados').style.display = 'block';
 }
 
@@ -361,7 +348,6 @@ function dibujarPlano2D(resultado) {
     // Limpiar canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Configurar escala
     const escalaX = canvas.width / config.rancho.terreno.ancho;
     const escalaY = canvas.height / config.rancho.terreno.largo;
     const escala = Math.min(escalaX, escalaY) * 0.9;
@@ -384,7 +370,7 @@ function dibujarPlano2D(resultado) {
         cabras: '#28a745'
     };
 
-    // Dibujar corrales usando datos calculados en Python
+    // Dibujar corrales
     if (resultado.rancho_fisico && resultado.rancho_fisico.corrales) {
         for (const [especie, corral] of Object.entries(resultado.rancho_fisico.corrales)) {
             const canvasX = offsetX + (corral.posicion_x * escala);
@@ -586,7 +572,6 @@ function getNombreMaterial(material) {
     return nombres[material] || material;
 }
 
-// Animaciones y efectos
 function animarCarga() {
     const elementos = document.querySelectorAll('.card');
     elementos.forEach((elemento, index) => {
@@ -596,12 +581,10 @@ function animarCarga() {
     });
 }
 
-// Auto-refresh para resultados en tiempo real (opcional)
 function habilitarAutoRefresh() {
     setInterval(() => {
-        // Solo refrescar si no hay resultados cargados
         if (!datosResultado) {
             cargarResultados();
         }
-    }, 5000); // Cada 5 segundos
+    }, 5000);
 }

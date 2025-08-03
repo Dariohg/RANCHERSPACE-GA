@@ -1,20 +1,15 @@
-// JavaScript para la página de configuración de RANCHERSPACE-GA
-
 document.addEventListener('DOMContentLoaded', function() {
     initializeConfiguracion();
 });
 
 function initializeConfiguracion() {
-    // Configurar event listeners
     setupEventListeners();
 
-    // Calcular valores iniciales
     calcularAreaTerreno();
     calcularAreaAnimales();
     actualizarPesos();
     validarTerreno();
 
-    // Cargar materiales por especie
     cargarMaterialesPorEspecie();
 }
 
@@ -26,15 +21,13 @@ function cargarMaterialesPorEspecie() {
         .then(response => response.json())
         .then(materiales => {
             const select = document.getElementById(`material_${especie}`);
-            select.innerHTML = ''; // Limpiar opciones
+            select.innerHTML = '';
 
-            // Agregar opciones de materiales compatibles
             for (const [materialId, materialInfo] of Object.entries(materiales)) {
                 const option = document.createElement('option');
                 option.value = materialId;
                 option.textContent = `${materialInfo.nombre} ($${materialInfo.costo_por_metro}/m)`;
 
-                // Seleccionar el primer material por defecto
                 if (select.children.length === 0) {
                     option.selected = true;
                 }
@@ -42,7 +35,6 @@ function cargarMaterialesPorEspecie() {
                 select.appendChild(option);
             }
 
-            // Calcular costos después de cargar materiales
             if (select.children.length > 0) {
                 calcularCostosEstimados();
             }
@@ -109,7 +101,6 @@ function calcularAreaAnimales() {
         cabras: parseInt(document.getElementById('animales_cabras').value) || 0
     };
 
-    // Hacer petición al backend para calcular áreas
     fetch('/api/calcular_areas', {
         method: 'POST',
         headers: {
@@ -144,14 +135,12 @@ function calcularCostosEstimados() {
         cabras: document.getElementById('material_cabras').value
     };
 
-    // Verificar que todos los materiales estén seleccionados
     const materialesCompletos = Object.values(materiales).every(material => material && material !== '');
 
     if (!materialesCompletos) {
-        return; // Esperar a que se carguen todos los materiales
+        return;
     }
 
-    // USAR BACKEND PARA CALCULAR COSTOS (todo en Python)
     fetch('/api/calcular_costos_estimados', {
         method: 'POST',
         headers: {
@@ -165,7 +154,6 @@ function calcularCostosEstimados() {
     .then(response => response.json())
     .then(data => {
         if (data.costo_total_estimado !== undefined) {
-            // Mostrar costo total estimado
             mostrarCostoEstimado(data.costo_total_estimado, data.costos_por_especie);
         }
     })
@@ -175,11 +163,9 @@ function calcularCostosEstimados() {
 }
 
 function mostrarCostoEstimado(costoTotal, costosPorEspecie) {
-    // Buscar o crear elemento para mostrar costo
     let elementoCosto = document.getElementById('costoEstimadoTotal');
 
     if (!elementoCosto) {
-        // Crear elemento después del área mínima
         const contenedorAnimales = document.getElementById('infoAnimales');
         elementoCosto = document.createElement('div');
         elementoCosto.id = 'costoEstimadoTotal';
@@ -187,7 +173,6 @@ function mostrarCostoEstimado(costoTotal, costosPorEspecie) {
         contenedorAnimales.parentNode.insertBefore(elementoCosto, contenedorAnimales.nextSibling);
     }
 
-    // Crear desglose de costos
     let desglose = '';
     for (const [especie, datos] of Object.entries(costosPorEspecie)) {
         if (datos.cantidad_animales > 0) {
